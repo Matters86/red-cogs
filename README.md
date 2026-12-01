@@ -28,6 +28,7 @@ Danach `webcore` einrichten (siehe [`webcore/README.md`](webcore/README.md)).
 | [`giveaways`](giveaways/) | Gewinnspiele mit persistentem Teilnahme-Button, Rollen-Voraussetzungen, Mindest-Mitgliedschaft, Bonus-Losen, fairer automatischer Auslosung (auch nach Downtime), Reroll, Dashboard und „Mein Bereich → Gewinnspiele“. |
 | [`guard`](guard/) | Spamschutz, Honeypot und Raid-Notmodus – mehrsprachig und per Dashboard steuerbar. |
 | [`levels`](levels/) | Levelsystem: XP für Nachrichten und Voice, Level-Up-Meldungen, Rollen-Belohnungen mit Hierarchie-Schutz, Rangkarte (`[p]rank`), Rangliste – Dashboard „Level“ und Mitgliederseite „Mein Level“. |
+| [`maintenance`](maintenance/) | Geplanter oder sofortiger Wartungsmodus: Kanäle nur lesbar oder verborgen, Team-/Kanal-Ausnahmen, öffentlicher Hinweiskanal, Vorschau, automatisches Ende und Wiederherstellung der vorherigen Kanalrechte mit Verlauf. |
 | [`onlyimagevideo`](onlyimagevideo/) | Macht Kanäle zu Nur-Medien-Kanälen: löscht Nachrichten ohne Bild/Video/GIF (auch Tenor-/Giphy-Links, Sticker), Threads erben die Regel, mit Dashboard. |
 | [`organigram`](organigram/) | Postet Server-Organigramme als Bild (8 Muster), Embed oder Text – mit wählbarer Mehrfach-/höchster Mitgliederposition, Schnellstart und Baumeditor. Mehrseitige Bilder zeigen die vollständige Übersicht und alle Personen; PNG- und ZIP-Export inklusive. |
 | [`poll`](poll/) | Mehrsprachige Umfragen: Abstimmung per Button, Live-Ergebnis, Einzel-/Mehrfachauswahl, anonym/öffentlich, Auto-Ende, CSV-Export und Dashboard. |

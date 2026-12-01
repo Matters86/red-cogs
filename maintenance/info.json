@@ -1,0 +1,12 @@
+{
+    "name": "Maintenance",
+    "short": "Wartungsmodus mit Vorschau, Zeitplanung und Wiederherstellung der Kanalrechte.",
+    "description": "Schaltet Discord-Server nach einer geprüften Vorschau in eine Wartung: normale Mitglieder können ausgewählte Kanäle nur lesen oder nicht mehr sehen. Konfigurierbare Teamrollen, Kategorien- und Kanal-Ausnahmen, öffentlicher Hinweiskanal, optionaler einmaliger @everyone-Hinweis, Logkanal und Ende-Nachricht. Sofortiger oder geplanter Start, befristet oder unbefristet, Verlängerung und manuelles Ende. Die ursprünglichen Berechtigungs-Überschreibungen werden vor Änderungen in einem dauerhaften Journal gesichert und nach Ende oder Neustart unter Erhalt späterer fremder Änderungen wiederhergestellt. Fortschritt, Fehler und Verlauf im WebCore-Dashboard; Start und Server-Layout-Laden schließen sich aus. Beim erstmaligen Laden startet keine Wartung. Bestehende Voice-Verbindungen bleiben erhalten.",
+    "tags": ["maintenance", "wartung", "permissions", "schedule", "recovery", "dashboard"],
+    "requirements": ["tzdata"],
+    "min_bot_version": "3.5.0",
+    "hidden": false,
+    "disabled": false,
+    "type": "COG",
+    "end_user_data_statement": "Gespeichert werden Server-, Kanal- und Rollen-IDs, Wartungsgrund, Beginn und Ende, die Discord-ID der ausführenden Person, Hinweise, Fehler und Verlauf. Ein dauerhaftes Wiederherstellungsjournal enthält die vorgefundenen Kanal-Berechtigungsüberschreibungen einschließlich betroffener Mitglieds-IDs, soweit zur Wiederherstellung erforderlich. Es werden keine Nachrichteninhalte oder Mitgliederlisten erfasst. Wartungsgründe können frei eingegebene persönliche Angaben enthalten; in Discord veröffentlichte Hinweise unterliegen zusätzlich Discords Speicherung. Red-Datenlöschanfragen anonymisieren Personenbezüge; technisch notwendige Daten einer laufenden Wiederherstellung bleiben bis zu deren Abschluss erhalten."
+}

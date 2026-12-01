@@ -82,6 +82,8 @@ Red-Instanz im System-Temp an und löscht sie am Ende wieder.
 | `streamer_preview_test.py` | streamer: stabile Erkennungszeit, kurze Aussetzer und Twitch-Bildcache |
 | `streamer_core_test.py` | streamer: aktive Ankündigungen, Titelfilter, Offline-Löschung, Neustart und Discord-Fehler |
 | `streamer_web_test.py` | streamer: Dashboard-Einrichtung, Rollenrechte, Filter und geschützter Plattformzugang |
+| `maintenance_test.py` | maintenance: echte effektive Discord-Rechte einschließlich Rollen-/Member-Allows, Staff-Ausnahmen, Threads/Voice, vollständiges Journal, konfliktbewahrender Restore, REST-Fehler, Neustart, Termine/Downtime, einmalige Pings, portable Backups und ServerLayout-Sperre |
+| `maintenance_web_test.py` | maintenance: Bearbeiten-Rechte für Massenänderungen, CSRF, Servergrenzen, sichere Ausgabe, Vorschau-Hash und eindeutige lokale Terminzeiten |
 | `wl_test_welcome.py` | welcome: Beitritt/Verlassen, Willkommensbild mit Avatar, DM, Befehle, Dashboard mit Vorschau |
 | `wl_test_warns.py` | warns: Punkte, Verfall, automatische Maßnahmen mit Hierarchie-Schutz, DM/Log, Befehle, Dashboard |
 | `fivem_functest.py` | fivemadmin: WebCore-Seite, Panel-Rechte/Presets, SSO, keine Secrets im HTML |
@@ -117,6 +119,7 @@ Die Checkliste zum Durchklicken mit echtem Discord steht in [`LIVE-TEST.md`](LIV
 | `st_harness.py`, `lv_harness.py` | serverstats bzw. levels (Voice-Kanäle Gaming/AFK, Belohnungsrollen, aufgezeichnete Rollen/DMs, Mein Bereich) |
 | `gv_harness.py` | giveaways: `bot.add_view`-Aufzeichnung, Sendungen mit allowed_mentions, Kanal-Sichtbarkeit, `joined_at`, Fake-Interaktionen |
 | `sc_harness.py` | scheduler: Sendungen mit allowed_mentions, `chan.fail_next` für Sendefehler, Beispieldaten |
+| `maintenance_harness.py` | maintenance: echte Discord-Kanal-/Rollen-/Member-Unterklassen mit Discord-eigener Permission-Auflösung und Thread-Vererbung; simulierte REST-Aufrufe, injizierbare 403/404/500, Edit-Hooks zur Prüfung des persistierten Journals; echte isolierte Red-Config |
 
 Login wird in allen Harnesses per Header `X-Test-User: <id>` (oder `?_as=<id>`) simuliert:
 1 = Bot-Owner, 11 Lena (Support), 12 Tom (Moderator), 13 Kai (VIP, nur Mitglied), 14 Mia (Support + Raidleitung).

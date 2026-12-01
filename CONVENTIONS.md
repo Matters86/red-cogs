@@ -64,6 +64,7 @@ red-cogs/
 | ideas | 417305926681 |
 | serverlayout | 639281740517 |
 | teamcalendar | 681340927516 |
+| maintenance | 765482091637 |
 | _neue hier ergänzen_ | |
 
 `tests/realred.py` prüft, dass jede Zahl im Code nur einmal vorkommt und hier eingetragen ist.
@@ -148,6 +149,10 @@ async def dashboard_page(self, request):
 - Rollen, die ein Cog **automatisch vergibt** (Beitritts-/Panel-/Inhaber-Rollen …), vor dem
   Speichern mit `await webcore.can_grant_role(request, guild, role)` prüfen.
 - Botweite Einstellungen (gelten für alle Server) nur mit `await webcore.has_full_scope(request)`.
+- **Bearbeiten** ist für Einstellungen, Rollen-/Rechtezuordnungen und Massenaktionen Pflicht.
+  Das gilt auch für Start, Planung, Ende und Verlängerung einer Wartung, da dabei viele
+  Kanalrechte geändert werden. Diese Aktionen nie als `operate_forms` registrieren;
+  *Ansehen* und *Bedienen* erlauben dort nur Status und Vorschau.
 - **Bot-Owner hat immer alle Rechte.** Jede eigene Rechteprüfung (Staff-/Manager-/Admin-Checks,
   Button-Handler, Ausnahmen von Filtern) lässt den Owner zuerst durch: `await self.bot.is_owner(member)`
   bzw. synchron `member.id in self.bot.owner_ids`. Reds Dekoratoren (`commands.has_permissions`,

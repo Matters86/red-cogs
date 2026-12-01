@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import time
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -339,6 +340,18 @@ class ServerLayout(commands.Cog):
         j = self._jobs.get(int(guild_id))
         return bool(j and j.running)
 
+    async def _check_maintenance(self, guild):
+        """Prüft auch persistierten Zustand, bevor Maintenance seinen Cache geladen hat."""
+        maintenance = self.bot.get_cog("Maintenance")
+        if maintenance is None:
+            return
+        if maintenance.busy(guild.id):
+            raise LoadError("maintenance_active")
+        snapshot = await maintenance.snapshot(guild)
+        phase = (snapshot.get("runtime") or {}).get("phase", "idle")
+        if phase in {"activating", "active", "recovering"} or maintenance.busy(guild.id):
+            raise LoadError("maintenance_active")
+
     async def preview(self, guild, lid: str, mode: str = "merge", parts=None, protect_channel_id=None):
         layout = await self.read(lid)
         plan = P.build_plan(layout, guild, mode=mode, parts=parts, protect_channel_id=protect_channel_id,
@@ -347,9 +360,10 @@ class ServerLayout(commands.Cog):
 
     async def start_load(self, guild, lid: str, *, mode: str, parts, user, expected_hash: str | None = None,
                          notify=None, protect_channel_id: int | None = None) -> Job:
-        """Startet den Hintergrund-Task. Wirft ``LoadError`` (busy/blocked/changed/nothing/not_found)."""
+        """Startet den Hintergrund-Task oder wirft ``LoadError`` (auch bei Wartung)."""
         if self.running(guild.id):
             raise LoadError("busy")
+        await self._check_maintenance(guild)
         meta = next((m for m in await self.layouts() if m["id"] == lid), None)
         if meta is None:
             raise LoadError("not_found", name=lid)
@@ -360,16 +374,22 @@ class ServerLayout(commands.Cog):
             raise LoadError("changed")
         if not plan["actionable"]:
             raise LoadError("preview_nothing")
-        if self.running(guild.id):          # erneut prüfen (nach den awaits) – kein paralleles Laden
-            raise LoadError("busy")
-        job = Job(guild.id, lid, meta["name"], plan["mode"], plan["parts"], getattr(user, "id", 0),
-                  getattr(user, "display_name", None) or getattr(user, "name", "?"))
-        self._jobs[guild.id] = job
-        job.task = asyncio.create_task(self._run_job(job, guild, layout, plan, notify))
-        return job
+        maintenance = self.bot.get_cog("Maintenance")
+        # Derselbe Lock wie beim Wartungsstart: Prüfung und Jobreservierung sind atomar.
+        lock = maintenance.operation_lock(guild.id) if maintenance is not None else nullcontext()
+        async with lock:
+            if self.running(guild.id):
+                raise LoadError("busy")
+            await self._check_maintenance(guild)
+            job = Job(guild.id, lid, meta["name"], plan["mode"], plan["parts"], getattr(user, "id", 0),
+                      getattr(user, "display_name", None) or getattr(user, "name", "?"))
+            self._jobs[guild.id] = job
+            job.task = asyncio.create_task(self._run_job(job, guild, layout, plan, notify))
+            return job
 
     async def _run_job(self, job: Job, guild, layout: dict, plan: dict, notify):
         try:
+            await self._check_maintenance(guild)
             job.step = "Automatische Sicherung …"
             try:
                 stamp = datetime.now(timezone.utc).astimezone().strftime("%d.%m.%Y %H:%M:%S")
@@ -387,6 +407,7 @@ class ServerLayout(commands.Cog):
                 job.status = "cancelled"
                 job.add("info", "Abgebrochen vor dem ersten Schritt – nichts geändert.")
                 return
+            await self._check_maintenance(guild)
             reason = f"Server-Layout ‚{layout['name']}‘ geladen von {job.user_name}"
             runner = Runner(guild, layout, plan, job, reason=reason, pause=self.OP_PAUSE,
                             pause_threshold=self.PAUSE_THRESHOLD)
@@ -396,6 +417,11 @@ class ServerLayout(commands.Cog):
                 if runner.image_state:
                     async with self.config.guild(guild).applied_images() as st:
                         st.update(runner.image_state)
+        except LoadError as exc:
+            job.status = "failed"
+            lang = await self.config.guild(guild).language()
+            job.error = t(lang, exc.key, **exc.kwargs)
+            job.add("err", job.error)
         except asyncio.CancelledError:
             job.status = "cancelled"
             job.add("info", "Abgebrochen (Cog entladen).")
