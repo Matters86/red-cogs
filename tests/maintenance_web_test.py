@@ -12,7 +12,7 @@ from urllib.parse import unquote_plus
 
 import live_harness as L
 from aiohttp.test_utils import TestClient, TestServer
-from rc.maintenance.dashboard import dashboard_handler, parse_start
+from rc.maintenance.dashboard import dashboard_handler, parse_start, _progress
 from rc.maintenance.maintenance import Maintenance
 
 
@@ -89,6 +89,14 @@ class CoreStub:
 
 
 async def main():
+    runtime = {"phase": "active", "journal": {}}
+    revision = _progress(runtime)["revision"]
+    assert _progress(dict(runtime))["revision"] == revision
+    error_revision = _progress({**runtime, "last_error": "Discord-Bereich kann nicht geprüft werden </script>"})["revision"]
+    warning_revision = _progress({**runtime, "warnings": ["Server-Hub bleibt erreichbar"]})["revision"]
+    assert revision != error_revision != warning_revision
+    assert re.fullmatch(r"[0-9a-f]{64}", error_revision)
+    print("Statuspoll erkennt neue Fehler und Einschränkungen auch ohne Phasenwechsel – OK")
     bot = L.H.FakeBot(L.H.build_world())
     wc = await L.H.make_webcore(bot)
     cog = CoreStub(bot)

@@ -83,6 +83,7 @@ Red-Instanz im System-Temp an und löscht sie am Ende wieder.
 | `streamer_core_test.py` | streamer: aktive Ankündigungen, Titelfilter, Offline-Löschung, Neustart und Discord-Fehler |
 | `streamer_web_test.py` | streamer: Dashboard-Einrichtung, Rollenrechte, Filter und geschützter Plattformzugang |
 | `maintenance_test.py` | maintenance: echte effektive Discord-Rechte einschließlich Rollen-/Member-Allows, Staff-Ausnahmen, Threads/Voice, vollständiges Journal, konfliktbewahrender Restore, REST-Fehler, Neustart, Termine/Downtime, einmalige Pings, portable Backups und ServerLayout-Sperre |
+| `maintenance_channels_test.py` | maintenance: echte Discord-Konstruktoren und REST-Payloads, unbekannter Typ 20 als sichtbare Systembereich-Ausnahme, blockierte andere Typen im Zielbereich, selektive Ausnahmen, aktuelle Kanäle/Member-Overwrites statt Cache, Payload-/HTTP-Fehler und fortsetzbares Restore bei `InvalidData` |
 | `maintenance_web_test.py` | maintenance: Bearbeiten-Rechte für Massenänderungen, CSRF, Servergrenzen, sichere Ausgabe, Vorschau-Hash und eindeutige lokale Terminzeiten |
 | `wl_test_welcome.py` | welcome: Beitritt/Verlassen, Willkommensbild mit Avatar, DM, Befehle, Dashboard mit Vorschau |
 | `wl_test_warns.py` | warns: Punkte, Verfall, automatische Maßnahmen mit Hierarchie-Schutz, DM/Log, Befehle, Dashboard |

@@ -10,6 +10,7 @@ import discord
 from redbot.core import Config, commands
 
 from . import permissions as P
+from . import channels as C
 
 log = logging.getLogger("red.red-cogs.maintenance")
 DEFAULTS = dict(mode="readonly", notice_channel_id=None, staff_role_ids=[],
@@ -168,7 +169,7 @@ class Maintenance(commands.Cog):
 
     async def _channels(self, guild):
         # Aktuelle REST-Daten statt eventuell verzögerter Gateway-Kanalrechte verwenden.
-        return await guild.fetch_channels()
+        return await C.fetch_channels(guild)
 
     async def _ensure_members(self, guild, settings):
         if not settings.get("staff_role_ids") or getattr(guild, "chunked", True):
@@ -187,10 +188,13 @@ class Maintenance(commands.Cog):
             return dict(mode=settings.get("mode"), channels=[], errors=errors, warnings=warnings, hash="", _journal={})
         try:
             await self._ensure_members(guild, settings)
-            channels = await self._channels(guild)
-        except (discord.HTTPException, asyncio.TimeoutError, ValueError) as exc:
+            channels, unsupported = await self._channels(guild)
+        except (discord.HTTPException, discord.InvalidData, asyncio.TimeoutError, ValueError) as exc:
             message = str(exc) if isinstance(exc, ValueError) else "Discord konnte die Kanäle oder Mitglieder nicht vollständig laden. Bitte erneut prüfen."
             return dict(mode=settings["mode"], channels=[], errors=[message], warnings=[], hash="", _journal={})
+        extra_errors, extra_warnings = C.limitations(unsupported, settings)
+        errors.extend(extra_errors)
+        warnings.extend(extra_warnings)
         for channel in sorted(channels, key=lambda ch: ch.id):
             if not P.selected(channel, settings):
                 continue
@@ -211,7 +215,7 @@ class Maintenance(commands.Cog):
         if not rows:
             errors.append("Keine passenden Kanäle gefunden. Bitte Kategorien und Ausnahmen prüfen.")
         warnings.append("Serverinhaber und Administratoren behalten Zugriff. Team-Ausnahmen erhalten ausschließlich bisherige Kanalrechte.")
-        payload = dict(settings=settings, records=records,
+        payload = dict(settings=settings, records=records, unsupported=[vars(channel) for channel in unsupported],
                        members=[(m.id, [r.id for r in m.roles]) for m in guild.members
                                 if P.staff_member(m, settings, getattr(self.bot, "owner_ids", set()))])
         return dict(mode=settings["mode"], channels=rows, errors=errors, warnings=warnings,
@@ -404,6 +408,13 @@ class Maintenance(commands.Cog):
                 except discord.NotFound:
                     self._warning(state, f"{record['name']}: Kanal wurde gelöscht und wird übersprungen.")
                     del journal[key]
+                except discord.InvalidData:
+                    record["error"] = "Der Kanaltyp oder die Kanalzuordnung konnte nicht sicher gelesen werden. Die Wiederherstellungsdaten bleiben gespeichert; bitte Bot-Bibliothek und Kanal prüfen."
+                    state["last_error"] = f"{record['name']}: {record['error']}"
+                    if phase == "activating":
+                        state["phase"] = "recovering"
+                    else:
+                        failed.add(key)
                 except ValueError as exc:
                     self._warning(state, str(exc))
                     state.update(phase="recovering", last_error=str(exc))
@@ -599,7 +610,21 @@ class Maintenance(commands.Cog):
             if state["phase"] != "active":
                 return
             settings = state.get("settings", {})
-            channels = await self._channels(guild)
+            try:
+                channels, unsupported = await self._channels(guild)
+            except (discord.HTTPException, discord.InvalidData, asyncio.TimeoutError, ValueError) as exc:
+                state["last_error"] = (str(exc) if isinstance(exc, ValueError) else
+                                       "Die aktuelle Kanalliste konnte nicht vollständig geprüft werden. Bestehende Wartungs- und Wiederherstellungsdaten bleiben erhalten.")
+                await self._save(guild, state)
+                return
+            errors, warnings = C.limitations(unsupported, settings)
+            for warning in warnings:
+                self._warning(state, warning)
+            if errors:
+                state["last_error"] = "Wartungsabdeckung eingeschränkt: " + " ".join(errors[:3])
+                await self._save(guild, state)
+                return
+            state["last_error"] = ""
             for channel in channels:
                 record = state["journal"].get(str(channel.id))
                 if record is None:

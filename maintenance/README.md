@@ -112,6 +112,27 @@ oder Wiederherstellung wird das Laden eines Layouts gesperrt. Während eines Lay
 kann keine Wartung starten. Eine zukünftige Planung sperrt das Laden noch nicht; zum geplanten
 Beginn wird die Bedingung erneut geprüft.
 
+## Neue Discord-Kanaltypen
+
+Ein Kanaltyp, den die installierte Bot-Bibliothek noch nicht kennt, darf den Abruf
+der übrigen Kanäle nicht abbrechen. Der Wartungsmodus liest in diesem Fall die aktuelle
+Discord-Antwort gezielt aus; veraltete Kanalrechte aus dem Cache werden nicht verwendet.
+
+Der derzeit als **Server-Hub** beobachtete **Typ 20** wird nur bei fehlender Kategorie
+und ausdrücklich leeren Kanalüberschreibungen als Ausnahme behandelt. Die Vorschau zeigt
+diesen Bereich als **unverändert und gegebenenfalls weiter erreichbar** an. Seine Widgets
+und das Whiteboard werden nicht durch die Kanalsperre eingeschränkt. Für eine vollständige
+Wartung den Server-Hub zusätzlich in Discord ausschalten, siehe
+[Discords Server-Hub-Anleitung](https://support.discord.com/hc/en-us/articles/44666406599831-How-to-Set-Up-and-Use-Server-Hub).
+Die Zuordnung von Typ 20 zum Hub folgt der [aktuellen Diskussion in discord.py](https://github.com/Rapptz/discord.py/pull/10553);
+die offizielle Bot-API dokumentiert diesen Typ noch nicht.
+
+Andere nicht unterstützte Kanaltypen innerhalb der gewählten Bereiche blockieren den Start
+mit einer verständlichen Meldung. Außerhalb der Auswahl bleiben sie mit einem Hinweis
+unverändert. Neue Einschränkungen während einer laufenden Wartung erscheinen im Status.
+Scheitert das Lesen eines bereits gesicherten Kanals bei der Wiederherstellung, bleiben
+seine Daten im Journal; die übrigen Kanäle werden weiter wiederhergestellt.
+
 ## Speicherung und Datenschutz
 
 Portable Einstellungen liegen in Reds Server-Konfiguration. Aktiver Zustand, Planungen,

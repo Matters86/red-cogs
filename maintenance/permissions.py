@@ -7,6 +7,8 @@ import json
 
 import discord
 
+from . import channels as C
+
 WRITE_FLAGS = tuple(name for name in (
     "send_messages", "send_messages_in_threads", "create_public_threads",
     "create_private_threads", "add_reactions", "use_application_commands",
@@ -61,16 +63,9 @@ def flags_for(channel, settings):
 
 
 def selected(channel, settings):
-    if isinstance(channel, (discord.CategoryChannel, discord.Thread)):
+    if not C.supported(channel) or isinstance(channel, discord.CategoryChannel):
         return False
-    if channel.id == settings.get("notice_channel_id"):
-        return True
-    category_id = getattr(channel, "category_id", None)
-    excluded = set(settings.get("excluded_channel_ids") or [])
-    if channel.id in excluded or category_id in excluded:
-        return False
-    included = settings.get("included_category_ids") or []
-    return not included or category_id in included
+    return C.in_scope(channel, settings)
 
 
 def staff_member(member, settings, owner_ids=()):

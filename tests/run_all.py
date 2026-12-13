@@ -68,6 +68,7 @@ SUITES = [
     ("streamer_core_test", "Streamer: aktive Ankündigungen, Titelfilter, Offline-Löschung und Wiederherstellung"),
     ("streamer_web_test", "Streamer: Dashboard-Einrichtung, Rollen, Titelfilter und geschützte Zugangsdaten"),
     ("maintenance_test", "Maintenance: effektive Rechte, Journal/Restore, Neustart, Termine, Pings, Backups und ServerLayout-Konflikte"),
+    ("maintenance_channels_test", "Maintenance: unbekannte REST-Kanaltypen, Systembereich-Ausnahme, aktuelle Rechte und fehlertolerantes Restore"),
     ("maintenance_web_test", "Maintenance: Dashboard-Rechte, Formularvalidierung, Vorschau/Bestätigung, Termine und sichere Ausgabe"),
     ("wl_test_welcome", "welcome: Beitritt/Verlassen, Willkommensbild, DM, Befehle, Dashboard"),
     ("wl_test_warns", "warns: Punkte, Verfall, Maßnahmen mit Hierarchie-Schutz, Befehle, Dashboard"),

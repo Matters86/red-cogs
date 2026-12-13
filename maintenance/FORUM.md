@@ -15,6 +15,14 @@ wieder her. Im WebCore-Dashboard lassen sich Wirkung, Zeitplan, Hinweis und Ausn
 - Sprachsperre für neue Verbindungen; bereits verbundene Mitglieder werden nicht getrennt.
 - Keine Kanäle werden erstellt oder gelöscht.
 
+**Discord-Bereich Typ 20:** Der derzeit als Server-Hub beobachtete Bereich bleibt bei
+leeren Kanalüberschreibungen ohne Kategorie unverändert und kann weiter erreichbar sein.
+Die Vorschau weist darauf hin. Für eine vollständige Wartung den Server-Hub zusätzlich
+in Discord ausschalten; seine Widgets und das Whiteboard werden nicht durch Kanalsperren
+eingeschränkt. Andere nicht unterstützte Kanaltypen innerhalb der Auswahl blockieren den
+Start mit einer verständlichen Meldung. Die übrigen Kanäle werden weiterhin frisch von
+Discord geladen; Wiederherstellungsdaten gehen bei unbekannten Kanaltypen nicht verloren.
+
 **Installation**
 
 ```

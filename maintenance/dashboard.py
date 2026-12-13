@@ -6,6 +6,8 @@ Serialisierung und Wiederherstellung liegen im Cog, auch für Dashboard-Aktionen
 from __future__ import annotations
 
 import html
+import hashlib
+import json
 import re
 from datetime import datetime, timezone
 from urllib.parse import urlencode
@@ -142,7 +144,9 @@ def _progress(runtime):
         done = sum(1 for rec in records if rec.get("status") in {"restored", "skipped"})
     else:
         done = sum(1 for rec in records if rec.get("status") == "applied")
-    return {"phase": phase, "label": PHASES.get(phase, (phase, "muted"))[0],
+    revision = hashlib.sha256(json.dumps([runtime.get("last_error") or "", runtime.get("warnings") or []],
+                                        ensure_ascii=False).encode()).hexdigest()
+    return {"phase": phase, "label": PHASES.get(phase, (phase, "muted"))[0], "revision": revision,
             "done": done, "total": total, "percent": int(done * 100 / total) if total else 0,
             "remaining": total - done,
             "errors": sum(bool(rec.get("error")) for rec in records),
@@ -301,10 +305,11 @@ def _status(ui, csrf, guild, runtime, edit):
     script = ""
     if phase in {"activating", "recovering", "active"}:
         # Nur lesende Statusabfragen; Nutzerdaten werden ausschließlich als Text eingesetzt.
-        script = ("<script>(function(){var phase=" + repr(phase) + ";var url='" + BASE + "?guild=" + str(int(guild.id))
+        script = ("<script>(function(){var phase=" + repr(phase) + ";var revision='" + progress["revision"]
+                  + "';var url='" + BASE + "?guild=" + str(int(guild.id))
                   + "&status=json';function tick(){fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'}})"
                   ".then(function(r){if(!r.ok||r.redirected)throw Error();return r.json();}).then(function(s){"
-                  "if(s.phase!==phase){location.replace('" + BASE + "?guild=" + str(int(guild.id)) + "&tab=status');return;}"
+                  "if(s.phase!==phase||s.revision!==revision){location.replace('" + BASE + "?guild=" + str(int(guild.id)) + "&tab=status');return;}"
                   "var e=document.getElementById('maintenance-live');if(e)e.textContent=s.label+': '+(s.phase==='recovering'?s.remaining+' verbleibende':s.done+' / '+s.total)+' Kanäle, '+s.errors+' Fehler';"
                   "setTimeout(tick,3000);}).catch(function(){setTimeout(tick,10000);});}setTimeout(tick,3000);})();</script>")
     return ui.card("Aktuelle Wartung", out, icon="bi-activity") + script
