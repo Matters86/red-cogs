@@ -25,6 +25,7 @@ TIMEOUT = 300  # Sekunden je Suite
 SUITES = [
     ("realred", "Echtes Red: alle Cogs importierbar, Repo-Regeln (identifier, Namen), Config-Locks/Nebenläufigkeit"),
     ("wc_test", "WebCore: Login, Server-Wechsler, Rollen-Rechte-Matrix, Nur-Ansicht, Selbst-Hochstufung, Audit-Log"),
+    ("server_departures_test", "WebCore: Bot-Owner-Serververwaltung, einmalige Austrittsvorschau, Teilergebnisse und Audit"),
     ("wcm_test", "WebCore: Mitglieder-Bereich /me, öffentliche API (CORS, Rate-Limit), Audit-Kanal, Befehle"),
     ("vis_test", "WebCore: visible()-Callback blendet Mitglieder-Seiten je Server aus"),
     ("live_test", "Posten aus den Dashboards mit Discord-Limits (tickets, poll, raidhelper, sticky, changelog, autorole, organigram, guard, autoroom)"),

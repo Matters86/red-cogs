@@ -37,6 +37,7 @@ from . import backup as bk
 from . import errorlog
 from . import drafts as form_drafts
 from . import ui as _ui
+from .server_departures import ServerDepartures
 from .admin_pages import (
     render_access, render_audit, render_audit_channel, render_backup, render_backup_preview, render_errors,
     render_member_home, render_portal_card, render_status,
@@ -94,7 +95,7 @@ IMPORT_UNDO_KEEP = 5
 # Namen der Owner-Seiten (Audit-Log, Discord-Embed)
 OWNER_PAGE_LABELS = {
     "access": "Zugriff & Rollen", "audit": "Audit-Log", "status": "Bot-Status",
-    "errors": "Fehlerprotokoll", "backup": "Sichern & Wiederherstellen",
+    "errors": "Fehlerprotokoll", "backup": "Sichern & Wiederherstellen", "servers": "Serververwaltung",
 }
 
 
@@ -313,6 +314,7 @@ class WebCore(commands.Cog):
         self._import_pending: dict = {}
         self._import_undo: dict = {}
         self._backup_lock = asyncio.Lock()
+        self._server_departures = ServerDepartures(self)
         # Kurzlebiger Cache für fetch_member-Fallback (admin-Modus ohne Member-Cache):
         # (guild_id, user_id) -> (ablauf_ts, member_or_none). Verhindert fetch-Stürme.
         self._member_cache: dict[tuple[int, int], tuple[float, object]] = {}
@@ -560,6 +562,8 @@ class WebCore(commands.Cog):
                 web.get("/audit", self.handle_audit),
                 web.post("/audit", self.handle_audit),
                 web.get("/status", self.handle_status),
+                web.get("/servers", self._server_departures.handle),
+                web.post("/servers", self._server_departures.handle),
                 web.get("/errors", self.handle_errors),
                 web.post("/errors", self.handle_errors),
                 web.get("/backup", self.handle_backup),
@@ -946,6 +950,7 @@ class WebCore(commands.Cog):
             "authorized": authorized,
             "can_setup": full or any(not page["readonly"] and not page["operate"] for page in nav),
             "is_full": bool(user) and full,
+            "is_bot_owner": bool(user) and user["id"] in self.bot.owner_ids,
             "role_label": label,
             "role_class": cls,
             "bot_name": self.bot.user.name if self.bot.user else "Red",
@@ -976,7 +981,8 @@ class WebCore(commands.Cog):
         ctx.update(extra)
         return ctx
 
-    async def _audit(self, request, user, *, page, guild_id, action, result, ok, area=None):
+    async def _audit(self, request, user, *, page, guild_id, action, result, ok, area=None, guild_name=None,
+                     post_to_discord=True):
         """Audit-Eintrag speichern und (falls eingerichtet) als Embed in den Log-Kanal posten.
 
         ``request`` darf ``None`` sein (Befehle). ``user``: {"id", "name"[, "avatar"]}.
@@ -988,7 +994,7 @@ class WebCore(commands.Cog):
             "user_name": user["name"] if user else "?",
             "page": page,
             "guild_id": guild_id,
-            "guild_name": guild.name if guild else None,
+            "guild_name": guild_name if guild_name is not None else (guild.name if guild else None),
             "action": (str(action)[:60] if action else None),
             "result": (str(result)[:160] if result else None),
             "ok": bool(ok),
@@ -1000,7 +1006,8 @@ class WebCore(commands.Cog):
                 acl.append_audit(entries, entry, member_cap=acl.MEMBER_AUDIT_MAX)
         except Exception:  # noqa: BLE001 – Protokoll darf nie die Aktion scheitern lassen
             log.exception("Audit-Eintrag konnte nicht gespeichert werden")
-        self._schedule_audit_post(entry, (user or {}).get("avatar"))
+        if post_to_discord:
+            self._schedule_audit_post(entry, (user or {}).get("avatar"))
 
     async def _audit_denied(self, request, user, *, page, guild_id, action, result, area="member"):
         """Abgelehnten Zugriff protokollieren – pro Nutzer und Grund höchstens einmal pro Minute."""
@@ -1715,6 +1722,12 @@ class WebCore(commands.Cog):
                                           "Diese Seite ist dem Bot-Owner vorbehalten.",
                                           status=403, icon="bi-shield-lock")
         return user, None
+
+    def server_departure_lock(self, guild_id):
+        return self._server_departures.operation_lock(guild_id)
+
+    def has_departed_server(self, guild):
+        return self._server_departures.has_departed(guild)
 
     async def handle_access(self, request):
         user, denied = await self._require_owner_page(request)

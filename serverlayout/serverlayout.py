@@ -375,12 +375,22 @@ class ServerLayout(commands.Cog):
         if not plan["actionable"]:
             raise LoadError("preview_nothing")
         maintenance = self.bot.get_cog("Maintenance")
+        webcore = self.bot.get_cog("WebCore")
+        departure_lock = getattr(webcore, "server_departure_lock", None)
         # Derselbe Lock wie beim Wartungsstart: Prüfung und Jobreservierung sind atomar.
-        lock = maintenance.operation_lock(guild.id) if maintenance is not None else nullcontext()
+        if maintenance is not None:
+            lock = maintenance.operation_lock(guild.id)
+        elif departure_lock is not None:
+            lock = departure_lock(guild.id)
+        else:
+            lock = nullcontext()
         async with lock:
             if self.running(guild.id):
                 raise LoadError("busy")
             await self._check_maintenance(guild)
+            departed = getattr(webcore, "has_departed_server", None)
+            if departed is not None and departed(guild):
+                raise LoadError("server_departed")
             job = Job(guild.id, lid, meta["name"], plan["mode"], plan["parts"], getattr(user, "id", 0),
                       getattr(user, "display_name", None) or getattr(user, "name", "?"))
             self._jobs[guild.id] = job

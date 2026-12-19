@@ -241,10 +241,17 @@ class Maintenance(commands.Cog):
         if layout is not None and layout.running(guild.id):
             raise ValueError("Es wird gerade ein Server-Layout geladen. Bitte erst diesen Vorgang abschließen lassen.")
 
+    def _server_departed(self, guild):
+        webcore = self.bot.get_cog("WebCore")
+        departed = getattr(webcore, "has_departed_server", None)
+        return departed is not None and departed(guild)
+
     async def start(self, guild, *, reason="", duration_minutes=0, actor_id=0, expected_hash=None):
         reason, duration = self._request(reason, duration_minutes)
         async with self.operation_lock(guild.id):
             async with self._lock(guild.id):
+                if self._server_departed(guild):
+                    raise ValueError("Der Bot ist auf diesem Server nicht mehr verfügbar.")
                 state = await self._state(guild)
                 if state["phase"] != "idle":
                     raise ValueError("Es läuft bereits eine Wartung oder Planung. Bitte diese zuerst beenden.")
@@ -279,7 +286,9 @@ class Maintenance(commands.Cog):
         reason, duration = self._request(reason, duration_minutes)
         if isinstance(starts_at, bool) or not isinstance(starts_at, (int, float)) or not self._now() + 5 <= starts_at <= self._now()+366*86400:
             raise ValueError("Bitte einen Beginn in der Zukunft innerhalb der nächsten 366 Tage auswählen.")
-        async with self._lock(guild.id):
+        async with self.operation_lock(guild.id), self._lock(guild.id):
+            if self._server_departed(guild):
+                raise ValueError("Der Bot ist auf diesem Server nicht mehr verfügbar.")
             state = await self._state(guild)
             if state["phase"] != "idle":
                 raise ValueError("Es läuft bereits eine Wartung oder Planung.")
@@ -498,6 +507,8 @@ class Maintenance(commands.Cog):
     async def tick_guild(self, guild):
         async with self.operation_lock(guild.id):
             async with self._lock(guild.id):
+                if self._server_departed(guild):
+                    return
                 state = await self._state(guild)
                 now = self._now()
                 if state["phase"] == "scheduled" and state["scheduled_at"] <= now:

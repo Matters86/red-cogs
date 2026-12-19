@@ -44,6 +44,15 @@ werden bereits vorgenommene Änderungen soweit möglich zurückgenommen; fremde 
 werden dabei bewahrt. Der Assistent richtet Grundwerte ein, die Detailseiten bleiben für weitere
 Optionen verfügbar.
 
+## Serververwaltung
+
+Unter **Verwaltung → Serververwaltung** sehen ausschließlich Bot-Owner, auf welchen Discord-Servern
+der Bot Mitglied ist. Wähle einen oder mehrere Server aus und klicke auf **Auswahl prüfen**. Die
+Vorschau zeigt die Server mit Namen und ID. Erst **Server verlassen** führt den Austritt aus.
+Geplante oder laufende Wartungen und laufende ServerLayout-Importe sperren die betroffenen
+Server. Das Ergebnis erscheint pro Server auf der Seite und im **Audit-Log**. Um einem
+verlassenen Server erneut beizutreten, braucht der Bot eine neue Einladung.
+
 ## Installation
 
 ```
