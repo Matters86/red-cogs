@@ -291,6 +291,33 @@
     });
   });
 
+  /* -------------------------------------------------- Serverauswahl */
+  $$('form[data-wc-server-selection]').forEach(function (form) {
+    var choices = $$('input[name="guild_ids"]:enabled', form);
+    var review = form.querySelector('button[type="submit"]');
+    var count = form.querySelector('[data-wc-server-count]');
+    if (!review || !count) return;
+    function updateSelection() {
+      var selected = choices.filter(function (choice) { return choice.checked; }).length;
+      count.textContent = selected ? selected + " Server ausgewählt" : "Kein Server ausgewählt";
+      review.disabled = selected === 0;
+    }
+    form.addEventListener("change", updateSelection);
+    form.addEventListener("click", function (e) {
+      var row = e.target.closest("tr[data-wc-server-row]");
+      if (!row || e.target.closest("label,input,a,button")) return;
+      var choice = row.querySelector('input[name="guild_ids"]:enabled');
+      if (choice) {
+        choice.focus({ preventScroll: true });
+        choice.click();
+      }
+    });
+    window.addEventListener("pageshow", updateSelection);
+    form.classList.add("wc-server-selection-ready");
+    count.hidden = false;
+    updateSelection();
+  });
+
   /* ---------------------------------------------------------------- Start */
   initTabs();
   if (content) $$("select[multiple]", content).forEach(enhanceMulti);

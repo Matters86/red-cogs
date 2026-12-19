@@ -440,6 +440,12 @@ textarea.wc-input.mono{font-family:"IBM Plex Mono",monospace;font-size:.84rem}
 .wc-table .right{text-align:right}
 .wc-table td.right{white-space:nowrap}
 .wc-table .wc-empty-row td{color:var(--muted);text-align:center;padding:22px}
+.wc-server-choice{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer;margin:0}
+.wc-server-choice input{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:var(--accent);cursor:inherit}
+.wc-server-choice:has(input:disabled){cursor:not-allowed}
+.wc-server-selection-ready tr[data-wc-server-row]{cursor:pointer}
+.wc-server-selection-ready tr[data-wc-server-row]:hover:not(:has(input:checked))>td{background:var(--panel-2)}
+tr[data-wc-server-row]:has(input:checked)>td{background:var(--accent-soft)}
 .wc-table-tools{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .wc-search{position:relative;flex:1;min-width:200px;max-width:420px}
 .wc-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem}
